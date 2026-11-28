@@ -1,0 +1,11 @@
+# Los notebooks se comparan como texto, no como binario
+*.ipynb text eol=lf
+
+# La base y los PDF son binarios: git no debe intentar convertir finales de línea
+*.sqlite binary
+*.pdf    binary
+*.png    binary
+*.docx   binary
+
+# GitHub clasifica el repositorio por lenguaje: los notebooks no cuentan
+*.ipynb linguist-documentation

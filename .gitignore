@@ -1,0 +1,35 @@
+# Corpus descargable: se reconstruye con scripts/descargar_corpus.py
+datos/pdf/*
+datos/xml/*
+datos/escaneos/*
+
+# Excepto las páginas destacadas de la demostración, que deben estar
+# disponibles en un clon recién hecho para que el explorador funcione.
+!datos/pdf/BOE-A-2025-10914.pdf
+!datos/pdf/BOE-A-2025-10899.pdf
+!datos/pdf/BOE-A-2025-11015.pdf
+
+# Archivos auxiliares de SQLite. La base consolidada sí se versiona;
+# estos son estado transitorio del motor y copias de respaldo.
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.bak
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Entornos
+.venv/
+venv/
+env/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

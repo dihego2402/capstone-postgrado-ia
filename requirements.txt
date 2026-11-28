@@ -1,0 +1,14 @@
+# Dependencias base: bastan para los tests y para el explorador de la
+# demostración, que lee resultados ya medidos y no carga ningún modelo.
+#
+# Para reproducir el experimento o usar la extracción en vivo hace falta además
+# requirements-modelos.txt. Ver README.md, sección Instalación.
+
+numpy>=1.26,<3
+opencv-python-headless>=4.9
+pymupdf>=1.24
+requests>=2.31
+rapidfuzz>=3.6
+pandas>=2.1
+streamlit>=1.40
+matplotlib>=3.8

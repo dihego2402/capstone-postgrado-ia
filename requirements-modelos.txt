@@ -1,0 +1,21 @@
+# Motores de extracción: OCR y modelo visión-lenguaje. Pesan varios gigabytes y
+# requieren GPU con 8 GB de memoria de vídeo para la cuantización a cuatro bits.
+#
+#   pip install -r requirements.txt -r requirements-modelos.txt
+#
+# PyTorch con CUDA no se instala desde PyPI. Antes de este archivo, instala la
+# variante que corresponda a tu controlador, por ejemplo para CUDA 12.1:
+#
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+#
+# Comprueba la instalación con:
+#
+#   python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+
+torch>=2.2
+transformers>=4.49
+accelerate>=0.30
+bitsandbytes>=0.43
+qwen-vl-utils>=0.0.8
+rapidocr-onnxruntime>=1.3
+onnxruntime>=1.17

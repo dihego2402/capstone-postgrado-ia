@@ -1,0 +1,16 @@
+# Fija la apariencia para que la demostración se vea igual en cualquier equipo,
+# sin depender del tema claro u oscuro del sistema operativo.
+
+[theme]
+base = "dark"
+primaryColor = "#2f81f7"
+backgroundColor = "#0d1117"
+secondaryBackgroundColor = "#161b22"
+textColor = "#e6edf3"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
