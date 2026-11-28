@@ -8,6 +8,16 @@ Ciencias de la Computación · Postgrado en Inteligencia Artificial
 Curso: IA para Aplicaciones del Mundo Real
 Diego Fernando Alvarez Muñoz · carné 24003874
 
+**Explorador en línea:** https://capstone-postgrado-ia-kb9moksbfctwyogadxp2zx.streamlit.app/
+
+La extracción se ejecuta en el equipo local, nunca en un servidor: el problema
+que aborda el proyecto son documentos que no deben salir de donde se procesan.
+Por eso la copia en línea no carga el modelo. Sirve el explorador sobre las
+6 300 inferencias ya medidas y, en la vista de extracción, devuelve las lecturas
+reales de los tres motores para los tres documentos de muestra que publica
+`datos/pdf`. Para procesar una página nueva hace falta la instalación local de
+la sección 4.
+
 ---
 
 **Tipo de proyecto: multimodal.** No se entrena ningún modelo y no se emplean

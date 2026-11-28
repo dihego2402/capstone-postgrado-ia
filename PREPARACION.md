@@ -116,10 +116,14 @@ disponibles al redactarlo:
 | `ablacion.png` | generada, pendiente de decidir si entra |
 | `escalera.png` | requiere los PDF del corpus descargados |
 
-## Pendientes posteriores a la publicación
+## Estado posterior a la publicación
 
-| Tarea | Aporta | Estimación |
+| Tarea | Aporta | Estado |
 |---|---|---|
-| Informe final en formato de artículo | hasta 10 puntos | uno o dos días |
-| Diapositivas y ensayo | criterio 6 de la rúbrica | un día |
-| Despliegue en línea del explorador | hasta 5 puntos | dos o tres horas |
+| Informe final en formato de artículo | hasta 10 puntos | entregado · `docs/Informe_Final_Proyecto.pdf` |
+| Diapositivas de la defensa | criterio 6 de la rúbrica | entregadas · `docs/Presentacion_Capstone.pdf` |
+| Despliegue en línea del explorador | hasta 5 puntos de bonificación | pendiente |
+
+La única tarea abierta es el despliegue. El explorador no carga ningún modelo:
+lee la base de resultados ya medidos, de modo que `requirements.txt` basta y la
+vista de extracción en vivo se degrada sola cuando no hay PyTorch instalado.

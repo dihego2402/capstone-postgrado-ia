@@ -1,5 +1,5 @@
 """
-Demo Proyecto Hurus — extracción documental local con confianza declarada.
+Demo Capstone IA — extracción documental local con confianza declarada.
 
 Tres vistas. El explorador reproduce resultados ya medidos sobre la base del
 experimento, de forma instantánea. La extracción en vivo procesa una página
@@ -11,6 +11,7 @@ nueva en el equipo. La calibración muestra de dónde salen los números.
 from __future__ import annotations
 
 import json
+import importlib.util
 import sqlite3
 import sys
 import time
@@ -21,7 +22,7 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
-APP = "Demo Proyecto Hurus"
+APP = "Demo Capstone IA"
 TITULO = "Demo Capstone IA"
 SUBTITULO = "Extracción documental con IA local y confianza declarada"
 
@@ -73,6 +74,11 @@ import calibracion as CAL
 import estilo as E
 import extractores as X
 from motor_qwen import FaltaPyTorch, MotorQwen
+
+# En un despliegue en línea no hay memoria de vídeo, de modo que los dos motores
+# que usan el modelo no pueden ejecutarse. La aplicación lo detecta por la
+# ausencia de PyTorch y sirve las lecturas ya medidas en lugar de fallar.
+HAY_MODELO = importlib.util.find_spec("torch") is not None
 
 st.set_page_config(page_title=APP, page_icon="◆", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -331,37 +337,58 @@ with tabs[0]:
 
 # ---------------------------- 2. En vivo ----------------------------------- #
 with tabs[1]:
-    st.markdown(E.pie(
-        "Procesa una página nueva en este equipo con los tres métodos. El modelo "
-        "tarda uno o dos minutos la primera vez; después, unos 30 segundos por "
-        "página. Conviene cargarlo antes de empezar."), unsafe_allow_html=True)
+    if HAY_MODELO:
+        st.markdown(E.pie(
+            "Procesa una página nueva en este equipo con los tres métodos. El "
+            "modelo tarda uno o dos minutos la primera vez; después, unos 30 "
+            "segundos por página. Conviene cargarlo antes de empezar."),
+            unsafe_allow_html=True)
 
-    cargado = modelo_generativo().listo
-    cal1, cal2 = st.columns([1, 4])
-    with cal1:
-        if st.button("Cargar el modelo", disabled=cargado, use_container_width=True):
-            try:
-                with st.spinner("Cargando el modelo en la GPU…"):
-                    modelo_generativo().precalentar()
-            except FaltaPyTorch as e:
-                st.error(str(e))
-            else:
-                st.rerun()
-    with cal2:
+        cargado = modelo_generativo().listo
+        cal1, cal2 = st.columns([1, 4])
+        with cal1:
+            if st.button("Cargar el modelo", disabled=cargado,
+                         use_container_width=True):
+                try:
+                    with st.spinner("Cargando el modelo en la GPU…"):
+                        modelo_generativo().precalentar()
+                except FaltaPyTorch as e:
+                    st.error(str(e))
+                else:
+                    st.rerun()
+        with cal2:
+            st.markdown(E.aviso(
+                "Modelo en memoria. La extracción tardará unos 30 segundos."
+                if cargado else
+                "El modelo aún no está en memoria. La primera extracción "
+                "incluirá la carga.",
+                E.COLOR["acuerdo"] if cargado else E.COLOR["discrepancia"]),
+                unsafe_allow_html=True)
+    else:
+        st.markdown(E.pie(
+            "Esta copia corre en un servidor sin memoria de vídeo, de modo que "
+            "los dos motores que usan el modelo no pueden ejecutarse aquí. El "
+            "proyecto está pensado para documentos que no deben salir del "
+            "equipo donde se procesan: la extracción se ejecuta en local y esta "
+            "versión en línea sirve las lecturas ya medidas."),
+            unsafe_allow_html=True)
         st.markdown(E.aviso(
-            "Modelo en memoria. La extracción tardará unos 30 segundos."
-            if cargado else
-            "El modelo aún no está en memoria. La primera extracción incluirá la carga.",
-            E.COLOR["acuerdo"] if cargado else E.COLOR["discrepancia"]),
+            "Suba uno de los tres documentos de muestra que el repositorio "
+            "publica en <code>datos/pdf</code> y elija la resolución: se "
+            "mostrarán las lecturas reales de los tres motores a esa calidad, "
+            "tomadas del experimento.", E.COLOR["mayoria"]),
             unsafe_allow_html=True)
 
     col_a, col_b = st.columns([1, 1.45], gap="large")
     with col_a:
         archivo = st.file_uploader("Página escaneada",
                                    type=["pdf", "jpg", "jpeg", "png", "tif", "tiff"])
-        respaldo = st.checkbox("Usar resultado guardado en vez de procesar",
-                               value=False,
-                               help="Para páginas del experimento. Se indica en pantalla.")
+        if HAY_MODELO:
+            respaldo = st.checkbox(
+                "Usar resultado guardado en vez de procesar", value=False,
+                help="Para páginas del experimento. Se indica en pantalla.")
+        else:
+            respaldo = True
         img_v = None
         dpi_v = 300
         if archivo:
