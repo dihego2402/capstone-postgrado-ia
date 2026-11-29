@@ -156,6 +156,22 @@ def documentos_completos() -> list[str]:
 
 
 @st.cache_data(show_spinner=False)
+def documentos_con_pagina() -> list[str]:
+    """Los documentos cuyo PDF está disponible para rasterizar la página.
+
+    La base trae los resultados de los 300 documentos del experimento, pero el
+    repositorio solo publica las páginas de los tres casos destacados. Sin el
+    PDF no hay imagen que degradar, de modo que el explorador ofrece únicamente
+    los documentos que sí puede dibujar. Con el corpus completo descargado
+    (`scripts/descargar_corpus.py`) la lista vuelve a ser la de los 300.
+    """
+    N = nucleo()
+    if N is None:
+        return []
+    return [d for d in documentos_completos() if (N.DIR_PDF / f"{d}.pdf").exists()]
+
+
+@st.cache_data(show_spinner=False)
 def predicciones(doc: str, nivel: int):
     con = base()
     N = nucleo()
@@ -288,9 +304,15 @@ with tabs[0]:
                  "los resultados del experimento.")
     else:
         presentes = [k for k, v in DESTACADOS.items() if v in docs]
-        etiquetas = [ROTULO[k] for k in presentes] + [OTRO]
+        # «Otro documento» solo tiene sentido si hay páginas más allá de las
+        # tres destacadas; sin el corpus descargado no habría nada que mostrar.
+        otros = [d for d in documentos_con_pagina()
+                 if d not in DESTACADOS.values()]
+        etiquetas = [ROTULO[k] for k in presentes] + ([OTRO] if otros else [])
         elegida = selector(etiquetas, "caso_explorador")
         papel = next((k for k in presentes if ROTULO[k] == elegida), None)
+        if papel is None and not otros:
+            papel = presentes[0] if presentes else None
 
         c1, c2, c3 = st.columns([2.1, 2.4, 1], gap="medium")
         with c1:
@@ -298,7 +320,7 @@ with tabs[0]:
                 doc = DESTACADOS[papel]
                 st.markdown(f"**{doc}**")
             else:
-                doc = st.selectbox("Documento", docs, index=0,
+                doc = st.selectbox("Documento", otros, index=0,
                                    label_visibility="collapsed")
         with c2:
             dpi = st.select_slider(
@@ -322,6 +344,14 @@ with tabs[0]:
             img = imagen_degradada(doc, nivel)
             if img is not None:
                 st.image(Image.fromarray(img[:, :, ::-1]), use_container_width=True)
+            else:
+                st.markdown(E.aviso(
+                    f"No hay página para <code>{doc}</code>: el repositorio "
+                    "publica solo los tres casos destacados. Las lecturas de la "
+                    "derecha son las medidas en el experimento. Para ver la "
+                    "imagen, descargue el corpus con "
+                    "<code>scripts/descargar_corpus.py</code>.",
+                    E.COLOR["ausente"]), unsafe_allow_html=True)
             bajo = [c for c in CAL.CAMPOS if CAL.QUIEBRE[c] > dpi]
             if bajo:
                 st.markdown(E.aviso(
